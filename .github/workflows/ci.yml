@@ -15,8 +15,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
       - name: Setup v action
-        uses: prantlf/setup-v-action@v4
+        uses: vlang/setup-v@v1.7
         with:
           version: 0.5.3
+          cache: true
+          clean: true
       - name: Test
         run: v test .

@@ -2,7 +2,7 @@ module rsa
 
 import rand
 import hash
-import subtle
+import crypto.subtle
 
 fn rsa_pkcs1_type_1_pad(em_len int, msg []u8) ![]u8 {
 	if msg.len > em_len - 11 {

@@ -58,7 +58,7 @@ pub fn rand_prime(mut random rand.PRNG, bits int) !big.Integer {
 		bytes[bytes.len - 1] |= 1
 
 		p = big.integer_from_bytes(bytes)
-		if bigint_is_probable_prime(p) {
+		if p.is_probably_prime(20) {
 			break
 		}
 	}
@@ -135,84 +135,4 @@ pub fn find_bytes_index(data []u8, val u8) int {
 	}
 
 	return -1
-}
-
-pub fn bigint_is_probable_prime(n big.Integer) bool {
-	if n.signum <= 0 {
-		return false
-	}
-	if n == big.zero_int || n == big.one_int {
-		return false
-	}
-	if n == big.integer_from_u64(2) || n == big.integer_from_u64(3) {
-		return true
-	}
-	if !n.get_bit(0) {
-		return false
-	}
-
-	// Optional: still do a small-primes trial division for speed
-	small_primes := [u64(2), 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
-	for p in small_primes {
-		p_int := big.integer_from_u64(p)
-		if n == p_int {
-			return true
-		}
-		if (n % p_int).signum == 0 {
-			return false
-		}
-	}
-
-	// Standard witness list (good deterministic set for 64-bit; probabilistic for larger)
-	witnesses := [u64(2), 325, 9375, 28178, 450775, 9780504, 1795265022]
-
-	return miller_rabin_test(n, witnesses)
-}
-
-fn miller_rabin_test(n big.Integer, witnesses []u64) bool {
-	// write n - 1 as d * 2^s with d odd
-	n_minus_one := n - big.one_int
-	mut d := n_minus_one
-	mut s := u32(0)
-	for d.get_bit(0) == false {
-		d = d.right_shift(1)
-		s++
-	}
-
-	for witness in witnesses {
-		// base a = witness % n
-		mut a := big.integer_from_u64(witness)
-		// reduce base modulo n
-		if a.abs_cmp(n) >= 0 {
-			a = a % n
-		}
-		// if base == 0 or 1 then it's a trivial witness -> skip
-		if a.signum == 0 || a == big.one_int {
-			continue
-		}
-
-		// x = a^d mod n
-		mut x := a.big_mod_pow(d, n) or { return false }
-		if x == big.one_int || x == n_minus_one {
-			continue
-		}
-
-		mut composite := true
-		mut r := u32(1)
-		for r < s {
-			// x = x^2 mod n
-			x = (x * x) % n
-			if x == n_minus_one {
-				composite = false
-				break
-			}
-			r++
-		}
-
-		if composite {
-			return false
-		}
-	}
-
-	return true
 }

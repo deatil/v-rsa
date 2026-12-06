@@ -5,7 +5,7 @@ An RSA library for vlang.
 
 ### Env
 
- - vlang >= 0.5.2
+ - vlang >= 0.5.3
 
 
 ### Adding v-rsa as a dependency

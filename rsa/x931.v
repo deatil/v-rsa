@@ -4,7 +4,7 @@ import hash
 import crypto.sha1
 import crypto.sha256
 import crypto.sha512
-import subtle
+import crypto.subtle
 
 pub interface IX931Hasher {
 	hash_id() int

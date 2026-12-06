@@ -76,7 +76,7 @@ pub fn make_prikey_pkcs1_der(prikey PrivateKey) ![]u8 {
 	dq := asn1.Integer.from_hex(prikey.precomputed.dq.hex())!
 	q_inv := asn1.Integer.from_hex(prikey.precomputed.q_inv.hex())!
 
-	seq := asn1.Sequence{}
+	mut seq := asn1.Sequence{}
 
 	if prikey.primes.len > 2 {
 		version := asn1.Integer.from_int(1)
@@ -95,7 +95,7 @@ pub fn make_prikey_pkcs1_der(prikey PrivateKey) ![]u8 {
 	seq.add_element(q_inv)!
 
 	if prikey.primes.len > 2 {
-		crts_seq := asn1.Sequence{}
+		mut crts_seq := asn1.Sequence{}
 
 		for i := 2; i < prikey.primes.len; i++ {
 			prime := asn1.Integer.from_hex(prikey.primes[i].hex())!
@@ -105,7 +105,7 @@ pub fn make_prikey_pkcs1_der(prikey PrivateKey) ![]u8 {
 			coeff := asn1.Integer.from_hex(crt_value.coeff.hex())!
 
 			// crt_seq = [prime, exp, coeff]
-			crt_seq := asn1.Sequence{}
+			mut crt_seq := asn1.Sequence{}
 
 			crt_seq.add_element(prime)!
 			crt_seq.add_element(exp)!
@@ -151,7 +151,7 @@ pub fn make_pubkey_pkcs1_der(pubkey PublicKey) ![]u8 {
 	n := asn1.Integer.from_hex(pubkey.n.hex())!
 	e := asn1.Integer.from_int(pubkey.e)
 
-	seq := asn1.Sequence{}
+	mut seq := asn1.Sequence{}
 
 	seq.add_element(n)!
 	seq.add_element(e)!
@@ -195,13 +195,13 @@ pub fn make_prikey_pkcs8_der(prikey PrivateKey) ![]u8 {
 	null := asn1.Null{}
 	prikey_data := make_prikey_pkcs1_der(prikey)!
 
-	algo_seq := asn1.Sequence{}
+	mut algo_seq := asn1.Sequence{}
 	algo_seq.add_element(oid_rsa_publickey)!
 	algo_seq.add_element(null)!
 
 	prikey_data_octet := asn1.OctetString.new(prikey_data.bytestr())!
 
-	seq := asn1.Sequence{}
+	mut seq := asn1.Sequence{}
 	seq.add_element(version)!
 	seq.add_element(algo_seq)!
 	seq.add_element(prikey_data_octet)!
@@ -235,14 +235,14 @@ pub fn make_pubkey_pkcs8_der(pubkey PublicKey) ![]u8 {
 	null := asn1.Null{}
 	pubkey_data := make_pubkey_pkcs1_der(pubkey)!
 
-	algo_seq := asn1.Sequence{}
+	mut algo_seq := asn1.Sequence{}
 	algo_seq.add_element(oid_rsa_publickey)!
 	algo_seq.add_element(null)!
 
 	new_pubkey_data := make_bitstring_bytes(pubkey_data)
 	pubkey_data_bitstring := asn1.BitString.new(new_pubkey_data.bytestr())!
 
-	seq := asn1.Sequence{}
+	mut seq := asn1.Sequence{}
 	seq.add_element(algo_seq)!
 	seq.add_element(pubkey_data_bitstring)!
 	new_data := asn1.encode(seq)!

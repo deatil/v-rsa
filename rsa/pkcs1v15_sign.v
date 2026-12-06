@@ -6,7 +6,7 @@ import crypto.sha1
 import crypto.sha256
 import crypto.sha512
 import crypto.ripemd160
-import subtle
+import crypto.subtle
 
 pub interface IHasher {
 	hash_prefixe() []u8

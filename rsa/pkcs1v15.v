@@ -1,7 +1,7 @@
 module rsa
 
 import rand
-import subtle
+import crypto.subtle
 
 // This file implements encryption and decryption using PKCS #1 v1.5 padding.
 
